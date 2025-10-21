@@ -1,25 +1,43 @@
 {
     "manifest_version": 3,
-    "name": "RTU Login Automation",
-    "version": "1.0",
-    "description": "Automate login for RTU",
-    "permissions": ["activeTab", "storage"],
+    "name": "RTU Autologin",
+    "version": "2.0.0",
+    "description": "Secure and enhanced auto-login for RTU portal with encryption, dark mode, and modern UI",
+    "author": "RTU Students Community",
+    "permissions": [
+        "storage",
+        "notifications"
+    ],
+    "host_permissions": [
+        "https://id2.rtu.lv/*"
+    ],
     "background": {
         "service_worker": "background.js"
     },
     "content_scripts": [
         {
             "matches": ["https://id2.rtu.lv/openam/UI/Login*"],
-            "js": ["content.js"]
+            "js": ["content.js"],
+            "run_at": "document_end"
         }
     ],
     "action": {
         "default_popup": "popup.html",
         "default_icon": {
+            "16": "icon.png",
+            "32": "icon.png",
+            "48": "icon.png",
             "128": "icon.png"
-        }
+        },
+        "default_title": "RTU Autologin"
     },
     "icons": {
+        "16": "icon.png",
+        "32": "icon.png",
+        "48": "icon.png",
         "128": "icon.png"
+    },
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self'"
     }
 }

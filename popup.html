@@ -3,147 +3,642 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RTU Login Automation Popup</title>
+    <title>RTU Autologin</title>
     <style>
-        body {
-            width: 200px;
-            font-family: Arial, sans-serif;
-            padding: 10px;
-            border-radius: 10px;  
-            overflow: hidden;     
-
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-    
-        .material-input {
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-light: #0f172a;
+            --bg-card: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            width: 380px;
+            min-height: 500px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: var(--bg-light);
+            color: var(--text);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .title-section h1 {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2px;
+        }
+
+        .version {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-card);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 16px;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .icon-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Status Card */
+        .status-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
             position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .status-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .status-icon {
+            font-size: 24px;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-text {
+            font-size: 14px;
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        .status-stats {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .form-group {
             margin-bottom: 20px;
         }
-    
-        .material-input input {
-            border: none;
-            border-bottom: 1px solid #ccc;
+
+        .form-label {
             display: block;
-            width: 100%;
-            padding: 10px 0;
-            font-size: 16px;
-            color: #333;
-            background-color: transparent;
-            transition: border-color 0.3s;
-        }
-    
-        .material-input input:focus {
-            outline: none;
-            border-bottom-color: #26a69a; 
-        }
-    
-        .material-input label {
-            position: absolute;
-            top: 11px;
-            left: 0;
-            color: #757575;
-            font-size: 16px;
-            transition: all 0.3s;
-        }
-    
-        .material-input input:valid + label, 
-        .material-input input:focus + label {
-            top: -10px;
-            left: 0;
-            font-size: 12px;
-            color: #26a69a; 
-        }
-    
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 60px;
-            height: 34px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
         }
 
-        .switch input {
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--bg-light);
+            color: var(--text);
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .input-icon:hover {
+            color: var(--primary);
+        }
+
+        /* Password Strength */
+        .password-strength {
+            margin-top: 8px;
             display: none;
         }
 
-        .slider {
+        .password-strength.show {
+            display: block;
+        }
+
+        .strength-bar-container {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+
+        .strength-text {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Toggle Switch */
+        .toggle-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .toggle-info {
+            flex: 1;
+        }
+
+        .toggle-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .toggle-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-input {
+            display: none;
+        }
+
+        .toggle-slider {
             position: absolute;
             cursor: pointer;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 34px;
+            background: var(--border);
+            border-radius: 28px;
+            transition: all 0.3s;
         }
 
-        .slider:before {
+        .toggle-slider:before {
             position: absolute;
             content: "";
-            height: 26px;
-            width: 26px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
             border-radius: 50%;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
 
-        input:checked + .slider {
-            background-color: #2196F3; 
+        .toggle-input:checked + .toggle-slider {
+            background: var(--success);
         }
 
-        input:checked + .slider:before {
-            transform: translateX(26px);
+        .toggle-input:checked + .toggle-slider:before {
+            transform: translateX(24px);
         }
 
-        .center-icon {
+        /* Security Warning */
+        .security-warning {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-left: 4px solid var(--warning);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .security-warning.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .warning-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .warning-icon {
+            font-size: 18px;
+        }
+
+        .warning-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #92400e;
+        }
+
+        .warning-text {
+            font-size: 11px;
+            color: #78350f;
+            line-height: 1.4;
+            margin-left: 26px;
+        }
+
+        .warning-dismiss {
+            background: none;
+            border: none;
+            color: #92400e;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            margin-left: 26px;
+            padding: 0;
+        }
+
+        .warning-dismiss:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        .footer {
             text-align: center;
-            margin: 10px 0;
+            padding: 16px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
         }
 
-        .center-icon img {
-            width: 48px;
-            height: 48px;
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
         }
 
-        .title {
-            text-align: center;
-            font-weight: bold;
-            margin-bottom: 15px;
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px var(--shadow);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            font-size: 16px;
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .scale-in {
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
         }
     </style>
-    
 </head>
 <body>
-    <div class="center-icon">
-        <img src="icon.png" alt="RTU Icon">
+    <div class="container">
+        <!-- Header -->
+        <div class="header fade-in">
+            <div class="logo-section">
+                <img src="icon.png" alt="RTU" class="logo">
+                <div class="title-section">
+                    <h1>RTU Autologin</h1>
+                    <div class="version">v2.0 • Enhanced</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">🌙</button>
+                <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+            </div>
+        </div>
+
+        <!-- Status Card -->
+        <div class="status-card scale-in">
+            <div class="status-card-content">
+                <div class="status-header">
+                    <span class="status-icon" id="statusIcon">🔒</span>
+                    <span class="status-badge" id="statusBadge">Ready</span>
+                </div>
+                <div class="status-text" id="statusText">
+                    Configure your credentials to enable auto-login
+                </div>
+                <div class="status-stats">
+                    <div class="stat">
+                        <div class="stat-label">Logins</div>
+                        <div class="stat-value" id="loginCount">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Last Login</div>
+                        <div class="stat-value" id="lastLogin">Never</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Warning -->
+        <div class="security-warning" id="securityWarning">
+            <div class="warning-header">
+                <span class="warning-icon">⚠️</span>
+                <span class="warning-title">Security Notice</span>
+            </div>
+            <div class="warning-text">
+                Your credentials are stored locally and encrypted. Never share your RTU login with anyone or use this extension on public computers.
+            </div>
+            <button class="warning-dismiss" id="dismissWarning">Got it</button>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card scale-in">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <div class="input-wrapper">
+                    <input type="text"
+                           class="form-input"
+                           id="loginInput"
+                           placeholder="Enter your RTU username"
+                           autocomplete="off">
+                    <span class="input-icon" id="usernameIcon">👤</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="input-wrapper">
+                    <input type="password"
+                           class="form-input"
+                           id="passwordInput"
+                           placeholder="Enter your RTU password"
+                           autocomplete="off">
+                    <span class="input-icon" id="togglePassword">👁️</span>
+                </div>
+                <div class="password-strength" id="passwordStrength">
+                    <div class="strength-bar-container">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toggle Section -->
+        <div class="toggle-section scale-in">
+            <div class="toggle-info">
+                <div class="toggle-title">Auto-Login</div>
+                <div class="toggle-subtitle">Automatically log in when visiting RTU</div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" class="toggle-input" id="toggleLogin">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Made with 💙 for RTU Students
+        </div>
     </div>
-    
-    <div class="title">RTU Autologin v1.0</div>
-    
-    <div class="material-input">
-        <input type="text" id="loginInput" required>
-        <label for="loginInput">Login</label>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon">✓</span>
+        <span id="toastMessage">Settings saved!</span>
     </div>
-    
-    <div class="material-input">
-        <input type="password" id="passwordInput" required>
-        <label for="passwordInput">Password</label>
-    </div>
-    
-    <label class="switch">
-        <input type="checkbox" id="toggleLogin">
-        <span class="slider"></span>
-    </label>
 
-    </br>
-
-    <p>Developed because the RTU couldn't...</p>
-
-    </br>
-
-    <p>Non official extension...</p>
-    
+    <script src="utils.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>
